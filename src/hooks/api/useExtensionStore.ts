@@ -580,7 +580,11 @@ export function useExtensionInstaller() {
         return {targetId,loaded:false,openedInApp:true};
       }
 
-      if (!isNative()) {
+      const isTizenRuntime = typeof window !== 'undefined' && !!(window as any).tizen;
+      const isWebOrigin = typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol);
+      // On plain web, hand off to the installed app via deep link. On Tizen/TV widgets there is no
+      // external app handler, so continue and install into the local runtime/storage.
+      if (!isNative() && !isTizenRuntime && isWebOrigin) {
         window.location.href = `tatakai://extensions/${encodeURIComponent(extension.id)}?install=1`;
         return {targetId,loaded:false,openedInApp:true};
       }

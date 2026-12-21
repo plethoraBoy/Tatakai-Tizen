@@ -183,7 +183,12 @@ function normalizedServiceBase(value: string): string {
   if (!value.trim()) return '';
   try { const url = new URL(value.trim()); url.pathname = url.pathname.replace(/\/{2,}/g, '/'); return trimSlashes(url.href); } catch { return trimSlashes(value); }
 }
-export const EXTENSION_API_BASE = normalizedServiceBase(String(import.meta.env.VITE_EXTENSION_API_URL ?? ''));
+
+// Default to the public store API so Discover works even when the env var isn't baked in (e.g. local/dev builds).
+const DEFAULT_EXTENSION_API_BASE = 'https://extensions.tatakai.app/api';
+export const EXTENSION_API_BASE = normalizedServiceBase(
+  String(import.meta.env.VITE_EXTENSION_API_URL ?? '').trim() || DEFAULT_EXTENSION_API_BASE,
+);
 
 const ASSET_BASE = trimSlashes(String(import.meta.env.VITE_EXTENSION_ASSET_BASE ?? ''));
 
